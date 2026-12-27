@@ -50,3 +50,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::resource('tags', TagController::class)->except('show');
     Route::resource('products', ProductController::class)->except('show');
 });
+Route::get('/storage/{path}', function (string $path) {
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+    return response()->file($disk->path($path));
+})->where('path', '.*');
